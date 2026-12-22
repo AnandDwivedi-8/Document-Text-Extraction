@@ -1,0 +1,245 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extraction Results - Document Text Extraction</title>
+    <link rel="stylesheet" href="{% static 'verification/styles.css' %}">
+    <style>
+        .results-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .session-header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .document-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .document-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .document-title {
+            font-weight: 600;
+            color: #495057;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .document-content {
+            padding: 20px;
+        }
+        .document-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .meta-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .meta-value {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .meta-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+        .extracted-text {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #dc3545;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="results-container">
+        <!-- Session Header -->
+        <div class="session-header">
+            <h1>📄 Text Extraction Results</h1>
+            <h2>{{ session.session_name }}</h2>
+            <p style="color: #6c757d; margin: 5px 0;">
+                Session created on {{ session.created_at|date:"F j, Y \a\t g:i A" }}
+            </p>
+            
+            <!-- Session Statistics -->
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">{{ session.total_documents }}</div>
+                    <div class="stat-label">Total Documents</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ session.successful_extractions }}</div>
+                    <div class="stat-label">Successful</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ session.documents.count|add:"-"|add:session.successful_extractions }}</div>
+                    <div class="stat-label">Failed</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <a href="{% url 'verification:index' %}" class="btn btn-secondary">🏠 Back to Upload</a>
+            </div>
+        </div>
+
+        <!-- Document Results -->
+        {% for result in extraction_results %}
+        <div class="document-card">
+            <div class="document-header">
+                <div class="document-title">
+                    📄 {{ result.document.original_filename }}
+                </div>
+                <div>
+                    {% if result.success %}
+                        <span class="status-badge status-completed">✅ Completed</span>
+                    {% else %}
+                        <span class="status-badge status-failed">❌ Failed</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="document-content">
+                {% if result.success %}
+                    <!-- Document Metadata -->
+                    <div class="document-meta">
+                        <div class="meta-item">
+                            <div class="meta-value">{{ result.document.get_document_type_display }}</div>
+                            <div class="meta-label">Document Type</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-value">{{ result.document.file_size_mb }} MB</div>
+                            <div class="meta-label">File Size</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-value">{{ result.document.character_count }}</div>
+                            <div class="meta-label">Characters</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-value">{{ result.document.word_count }}</div>
+                            <div class="meta-label">Words</div>
+                        </div>
+                        {% if result.document.processing_time %}
+                        <div class="meta-item">
+                            <div class="meta-value">{{ result.document.processing_time|floatformat:2 }}s</div>
+                            <div class="meta-label">Processing Time</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Extracted Text -->
+                    <div>
+                        <h4>📝 Extracted Text:</h4>
+                        <div class="extracted-text">{{ result.document.extracted_text|default:"No text found in document" }}</div>
+                    </div>
+                {% else %}
+                    <!-- Error Display -->
+                    <div class="error-message">
+                        <strong>❌ Processing Failed:</strong><br>
+                        {{ result.error }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="document-card">
+            <div class="document-content" style="text-align: center; color: #6c757d;">
+                <p>📂 No documents found in this session.</p>
+                <a href="{% url 'verification:index' %}" class="btn btn-primary">📤 Upload Documents</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+Document Text Extraction Test
+
+This is a sample text document to test the document processing functionality.
+
+The system should be able to extract this text and display it in the results.
+
+Key features to test:
+- Text extraction from various formats
+- Individual document results in admin
+- Session-based organization
+- Processing time measurement
+- Character and word counts
+
+Test completed successfully!
