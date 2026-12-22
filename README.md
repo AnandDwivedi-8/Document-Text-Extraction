@@ -1,7 +1,8 @@
 # Document Text Extraction
 
 A Django application for extracting text from uploaded documents and images. It supports document storage and extraction sessions, direct text extraction for office and PDF files, and OCR fallback for images and scanned PDFs.
-
+## Project's Demo Video 
+Link - https://drive.google.com/file/d/1NBt6PaTJAmyq7x1gvJo6IfjHTlDj33jT/view?usp=sharing
 ## Features
 
 - Batch upload of documents
